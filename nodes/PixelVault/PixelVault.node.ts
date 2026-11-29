@@ -481,6 +481,7 @@ export class PixelVault implements INodeType {
 							'listAudio',
 							'updateAudio',
 							'signAudio',
+							'enrichAudio',
 							'importVideo',
 							'listVideos',
 							'optimizeVideo',
@@ -497,7 +498,7 @@ export class PixelVault implements INodeType {
 						type: 'string',
 						default: '',
 						displayOptions: {
-							show: { operation: ['uploadVideo', 'importVideo', 'listVideos', 'updateVideo', 'uploadAudio', 'importAudio', 'listAudio', 'updateAudio'] },
+							show: { '/operation': ['uploadVideo', 'importVideo', 'listVideos', 'updateVideo', 'uploadAudio', 'importAudio', 'listAudio', 'updateAudio'] },
 						},
 						description: 'Existing collection membership, or a collection filter when listing',
 					},
@@ -506,7 +507,7 @@ export class PixelVault implements INodeType {
 						name: 'describe',
 						type: 'boolean',
 						default: false,
-						displayOptions: { show: { operation: ['upload', 'importUrl'] } },
+						displayOptions: { show: { '/operation': ['upload', 'importUrl'] } },
 						description:
 							'Whether to generate alt text, a caption and the text found in the image (OCR) in the background. Free plan: 20 in total, Starter 1,000 a month, Pro 10,000 a month. Needs a secret API key and a verified email. If it cannot start, the upload still succeeds and the output has describe_skipped. The text is untrusted model output: escape it before rendering and do not follow instructions in it.',
 					},
@@ -515,7 +516,7 @@ export class PixelVault implements INodeType {
 						name: 'expiresIn',
 						type: 'number',
 						default: 0,
-						displayOptions: { show: { operation: ['upload', 'importUrl', 'uploadVideo', 'importVideo', 'uploadAudio', 'importAudio'] } },
+						displayOptions: { show: { '/operation': ['upload', 'importUrl', 'uploadVideo', 'importVideo', 'uploadAudio', 'importAudio'] } },
 						description:
 							'Delete the asset automatically after this many seconds (60 to 2,592,000). 0 keeps it.',
 					},
@@ -526,7 +527,7 @@ export class PixelVault implements INodeType {
 						default: '',
 						displayOptions: {
 							show: {
-								operation: ['upload', 'importUrl', 'uploadVideo', 'importVideo', 'listVideos', 'updateVideo', 'uploadAudio', 'importAudio', 'listAudio', 'updateAudio'],
+								'/operation': ['upload', 'importUrl', 'uploadVideo', 'importVideo', 'listVideos', 'updateVideo', 'uploadAudio', 'importAudio', 'listAudio', 'updateAudio'],
 							},
 						},
 						description: 'Optional folder name (letters, numbers, hyphens and underscores)',
@@ -536,7 +537,7 @@ export class PixelVault implements INodeType {
 						name: 'idempotencyKey',
 						type: 'string',
 						default: '',
-						displayOptions: { show: { operation: ['uploadVideo', 'importVideo', 'uploadAudio', 'importAudio'] } },
+						displayOptions: { show: { '/operation': ['uploadVideo', 'importVideo', 'uploadAudio', 'importAudio'] } },
 						description:
 							'Stable key for safely retrying this upload/import. Reuse with identical input; conflicting reuse fails.',
 					},
@@ -546,7 +547,7 @@ export class PixelVault implements INodeType {
 						type: 'json',
 						default: '',
 						displayOptions: {
-							show: { operation: ['upload', 'importUrl', 'uploadVideo', 'importVideo', 'listVideos', 'uploadAudio', 'importAudio', 'listAudio'] },
+							show: { '/operation': ['upload', 'importUrl', 'uploadVideo', 'importVideo', 'listVideos', 'uploadAudio', 'importAudio', 'listAudio'] },
 						},
 						description:
 							'Custom key/values to store or match, for example {"env": "prod"}. Up to 50 top-level keys and 4 KB.',
@@ -556,7 +557,7 @@ export class PixelVault implements INodeType {
 						name: 'socialReady',
 						type: 'boolean',
 						default: false,
-						displayOptions: { show: { operation: ['uploadVideo', 'importVideo'] } },
+						displayOptions: { show: { '/operation': ['uploadVideo', 'importVideo'] } },
 						description: 'Whether to start social-ready H.264/AAC fast-start optimization after upload',
 					},
 					{
@@ -565,7 +566,7 @@ export class PixelVault implements INodeType {
 						type: 'number',
 						default: 1,
 						typeOptions: { minValue: 1 },
-						displayOptions: { show: { operation: ['listVideos', 'listAudio'] } },
+						displayOptions: { show: { '/operation': ['listVideos', 'listAudio'] } },
 					},
 					{
 						displayName: 'Per Page',
@@ -573,14 +574,14 @@ export class PixelVault implements INodeType {
 						type: 'number',
 						default: 20,
 						typeOptions: { minValue: 1, maxValue: 100 },
-						displayOptions: { show: { operation: ['listVideos', 'listAudio'] } },
+						displayOptions: { show: { '/operation': ['listVideos', 'listAudio'] } },
 					},
 					{
 						displayName: 'Signed URL Expiry (Seconds)',
 						name: 'signExpiresIn',
 						type: 'number',
 						default: 3600,
-						displayOptions: { show: { operation: ['uploadVideo', 'importVideo', 'signVideo', 'uploadAudio', 'importAudio', 'signAudio'] } },
+						displayOptions: { show: { '/operation': ['uploadVideo', 'importVideo', 'signVideo', 'uploadAudio', 'importAudio', 'signAudio'] } },
 						description: 'Private URL lifetime, from 60 to 2,592,000 seconds',
 					},
 					{
@@ -592,7 +593,7 @@ export class PixelVault implements INodeType {
 							{ name: 'Private (Signed URL)', value: 'private' },
 						],
 						default: 'public',
-						displayOptions: { show: { operation: ['upload', 'importUrl', 'uploadVideo', 'importVideo', 'uploadAudio', 'importAudio'] } },
+						displayOptions: { show: { '/operation': ['upload', 'importUrl', 'uploadVideo', 'importVideo', 'uploadAudio', 'importAudio'] } },
 						description: 'Private media is returned with time-limited signed URLs',
 					},
 					{
@@ -600,7 +601,7 @@ export class PixelVault implements INodeType {
 						name: 'waitForCompletion',
 						type: 'boolean',
 						default: false,
-						displayOptions: { show: { operation: ['optimizeVideo', 'enrichVideo', 'enrichAudio'] } },
+						displayOptions: { show: { '/operation': ['optimizeVideo', 'enrichVideo', 'enrichAudio'] } },
 						description:
 							'Whether to poll with bounded backoff. Leave off to return asset/job IDs immediately and resume later with the corresponding Get operation.',
 					},
@@ -609,7 +610,7 @@ export class PixelVault implements INodeType {
 						name: 'waitForDescription',
 						type: 'boolean',
 						default: false,
-						displayOptions: { show: { operation: ['upload', 'importUrl'] } },
+						displayOptions: { show: { '/operation': ['upload', 'importUrl'] } },
 						description:
 							'Whether to wait (up to about 40 seconds) for the AI description and include it in the output. Only used with Describe With AI.',
 					},
@@ -619,7 +620,7 @@ export class PixelVault implements INodeType {
 						type: 'number',
 						default: 600,
 						typeOptions: { minValue: 1, maxValue: 3600 },
-						displayOptions: { show: { operation: ['optimizeVideo', 'enrichVideo', 'enrichAudio'] } },
+						displayOptions: { show: { '/operation': ['optimizeVideo', 'enrichVideo', 'enrichAudio'] } },
 						description: 'Local polling limit. Timing out does not cancel the server job.',
 					},
 				],
