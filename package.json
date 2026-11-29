@@ -37,7 +37,9 @@
     "test": "npm run build && node --test test/pixelvault.node.test.js"
   },
   "files": [
-    "dist"
+    "dist",
+    "!dist/demo",
+    "!dist/tsconfig.tsbuildinfo"
   ],
   "n8n": {
     "n8nNodesApiVersion": 1,
