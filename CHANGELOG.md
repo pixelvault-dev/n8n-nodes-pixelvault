@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.1
+
+- Fix every entry under **Options** being dropped before the request since 0.4.0 (folder, visibility, expiry, metadata, AI description, idempotency key, signed URL expiry, paging, waiting for completion). n8n resolves option visibility relative to the collection, so options now reference the operation as `/operation`.
+- Show **Options** on Enrich Audio, so **Wait For Completion** and **Wait Timeout** can be set there.
+- Add `demo/`: a workflow that runs every image, video and audio operation once.
+
 ## 0.7.0
 
 - Add custom-domain list/create/refresh/delete operations with DNS records, readiness, and account plan capacity.

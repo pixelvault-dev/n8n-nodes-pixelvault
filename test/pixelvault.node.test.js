@@ -800,3 +800,33 @@ test('custom domains list capacity and manage encoded IDs', async () => {
 		'https://api.pixelvault.dev/v1/custom-domains/dom%2F1',
 	);
 });
+
+// n8n resolves displayOptions inside a collection relative to the collection, so an option
+// shown for an operation must reference it as '/operation'. A bare 'operation' makes n8n strip
+// the option before execute() runs: the stubbed context above cannot catch that.
+test('every option survives n8n parameter resolution for the operations it is shown on', () => {
+	const { NodeHelpers } = require('n8n-workflow');
+	const description = new PixelVault().description;
+	const resourceOf = {};
+	for (const property of description.properties) {
+		if (property.name !== 'operation') continue;
+		for (const option of property.options) resourceOf[option.value] = property.displayOptions.show.resource[0];
+	}
+	const sample = { boolean: true, number: 120, string: 'demo', options: 'private', json: '{"a":1}' };
+	const collection = description.properties.find((property) => property.name === 'options');
+	for (const option of collection.options) {
+		const operations = option.displayOptions?.show?.['/operation'];
+		assert.ok(operations, `${option.name} must be shown by '/operation'`);
+		for (const operation of operations) {
+			const parameters = {
+				resource: resourceOf[operation],
+				operation,
+				options: { [option.name]: sample[option.type] },
+			};
+			const resolved = NodeHelpers.getNodeParameters(description.properties, parameters, true, false, {
+				typeVersion: 1,
+			});
+			assert.equal(resolved.options?.[option.name], sample[option.type], `${operation}: ${option.name}`);
+		}
+	}
+});
