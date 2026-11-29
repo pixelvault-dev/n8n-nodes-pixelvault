@@ -1,0 +1,825 @@
+{
+	"name": "PixelVault node review: every image, video and audio operation",
+	"nodes": [
+		{
+			"id": "2d75d34e-5262-c085-cfed-125cbe848527",
+			"typeVersion": 1,
+			"name": "Review notes",
+			"type": "n8n-nodes-base.stickyNote",
+			"position": [
+				-40,
+				-300
+			],
+			"parameters": {
+				"width": 760,
+				"height": 240,
+				"content": "## PixelVault node: every operation, once\n1. Create a **PixelVault API** credential named `PixelVault account` (secret key from pixelvault.dev/dashboard).\n2. Click **Execute workflow**. Each row downloads a sample file from the node repository, uploads it, imports the same file again by URL as a private asset, then reads, lists, updates, signs, processes and deletes it.\n\nClean-up: uploaded video and audio are deleted at the end of their row; imports and images expire on their own (1 hour / 1 day). Custom Domain operations are not included: they need a hostname with DNS you control."
+			}
+		},
+		{
+			"id": "63b287e6-f2e5-b820-5dbe-934f2374948c",
+			"typeVersion": 1,
+			"name": "When clicking ‘Execute workflow’",
+			"type": "n8n-nodes-base.manualTrigger",
+			"position": [
+				0,
+				300
+			],
+			"parameters": {}
+		},
+		{
+			"id": "2e667fa7-c723-d0d9-6460-921e91fd302a",
+			"typeVersion": 4.2,
+			"name": "Download PNG sample",
+			"type": "n8n-nodes-base.httpRequest",
+			"position": [
+				240,
+				0
+			],
+			"parameters": {
+				"url": "https://raw.githubusercontent.com/pixelvault-dev/n8n-nodes-pixelvault/main/demo/assets/pixelvault-demo.png",
+				"options": {
+					"response": {
+						"response": {
+							"responseFormat": "file"
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "ff02f4a0-9c4a-faa2-2b22-bf13a14d43f3",
+			"typeVersion": 1,
+			"name": "Upload Image",
+			"type": "n8n-nodes-pixelvault.pixelVault",
+			"position": [
+				500,
+				0
+			],
+			"parameters": {
+				"resource": "image",
+				"operation": "upload",
+				"binaryPropertyName": "data",
+				"options": {
+					"folder": "n8n-review",
+					"metadata": "{\"source\":\"n8n-review\"}",
+					"expiresIn": 86400,
+					"describe": true,
+					"waitForDescription": true
+				}
+			},
+			"credentials": {
+				"pixelVaultApi": {
+					"id": "pixelvault-review",
+					"name": "PixelVault account"
+				}
+			}
+		},
+		{
+			"id": "7613e6ee-4535-59b4-3523-3ebcad94257a",
+			"typeVersion": 1,
+			"name": "Import Image From URL",
+			"type": "n8n-nodes-pixelvault.pixelVault",
+			"position": [
+				760,
+				0
+			],
+			"parameters": {
+				"resource": "image",
+				"operation": "importUrl",
+				"imageUrl": "https://raw.githubusercontent.com/pixelvault-dev/n8n-nodes-pixelvault/main/demo/assets/pixelvault-demo.png",
+				"options": {
+					"folder": "n8n-review",
+					"expiresIn": 86400,
+					"visibility": "private"
+				}
+			},
+			"credentials": {
+				"pixelVaultApi": {
+					"id": "pixelvault-review",
+					"name": "PixelVault account"
+				}
+			}
+		},
+		{
+			"id": "67eb801e-c3c7-5caf-898a-aa7c81a916e6",
+			"typeVersion": 1,
+			"name": "Update Image Metadata",
+			"type": "n8n-nodes-pixelvault.pixelVault",
+			"position": [
+				1020,
+				0
+			],
+			"parameters": {
+				"resource": "image",
+				"operation": "updateMetadata",
+				"imageId": "={{ $('Upload Image').item.json.id }}",
+				"metadata": "{\"source\":\"n8n-review\",\"reviewed\":true}"
+			},
+			"credentials": {
+				"pixelVaultApi": {
+					"id": "pixelvault-review",
+					"name": "PixelVault account"
+				}
+			}
+		},
+		{
+			"id": "c8f6906c-5eb4-cb9e-acd7-62926e815b77",
+			"typeVersion": 4.2,
+			"name": "Download MP4 sample",
+			"type": "n8n-nodes-base.httpRequest",
+			"position": [
+				240,
+				300
+			],
+			"parameters": {
+				"url": "https://raw.githubusercontent.com/pixelvault-dev/n8n-nodes-pixelvault/main/demo/assets/pixelvault-demo.mp4",
+				"options": {
+					"response": {
+						"response": {
+							"responseFormat": "file"
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "077b5d64-0ce0-702b-604c-4f62baf07417",
+			"typeVersion": 1,
+			"name": "Upload Video",
+			"type": "n8n-nodes-pixelvault.pixelVault",
+			"position": [
+				500,
+				300
+			],
+			"parameters": {
+				"resource": "video",
+				"operation": "uploadVideo",
+				"binaryPropertyName": "data",
+				"options": {
+					"folder": "n8n-review",
+					"metadata": "{\"source\":\"n8n-review\"}",
+					"idempotencyKey": "={{ $execution.id }}:video"
+				}
+			},
+			"credentials": {
+				"pixelVaultApi": {
+					"id": "pixelvault-review",
+					"name": "PixelVault account"
+				}
+			}
+		},
+		{
+			"id": "ad0d10de-0d93-cffd-0172-886be142bc5e",
+			"typeVersion": 1,
+			"name": "Import Video From URL",
+			"type": "n8n-nodes-pixelvault.pixelVault",
+			"position": [
+				760,
+				300
+			],
+			"parameters": {
+				"resource": "video",
+				"operation": "importVideo",
+				"videoUrl": "https://raw.githubusercontent.com/pixelvault-dev/n8n-nodes-pixelvault/main/demo/assets/pixelvault-demo.mp4",
+				"options": {
+					"folder": "n8n-review",
+					"expiresIn": 3600,
+					"visibility": "private",
+					"signExpiresIn": 600
+				}
+			},
+			"credentials": {
+				"pixelVaultApi": {
+					"id": "pixelvault-review",
+					"name": "PixelVault account"
+				}
+			}
+		},
+		{
+			"id": "d11c0f6f-7e8f-fd5c-4e52-09d149269abd",
+			"typeVersion": 1,
+			"name": "Get Video",
+			"type": "n8n-nodes-pixelvault.pixelVault",
+			"position": [
+				1020,
+				300
+			],
+			"parameters": {
+				"resource": "video",
+				"operation": "getVideo",
+				"videoId": "={{ $('Upload Video').item.json.id }}"
+			},
+			"credentials": {
+				"pixelVaultApi": {
+					"id": "pixelvault-review",
+					"name": "PixelVault account"
+				}
+			}
+		},
+		{
+			"id": "4c67a7f7-044b-5b35-d0b3-cea46367ddb1",
+			"typeVersion": 1,
+			"name": "List Videos",
+			"type": "n8n-nodes-pixelvault.pixelVault",
+			"position": [
+				1280,
+				300
+			],
+			"parameters": {
+				"resource": "video",
+				"operation": "listVideos",
+				"options": {
+					"folder": "n8n-review",
+					"perPage": 5
+				}
+			},
+			"credentials": {
+				"pixelVaultApi": {
+					"id": "pixelvault-review",
+					"name": "PixelVault account"
+				}
+			}
+		},
+		{
+			"id": "25d60d51-3432-5e8c-d0e8-cfdd0881232c",
+			"typeVersion": 1,
+			"name": "Update Video",
+			"type": "n8n-nodes-pixelvault.pixelVault",
+			"position": [
+				1540,
+				300
+			],
+			"parameters": {
+				"resource": "video",
+				"operation": "updateVideo",
+				"videoId": "={{ $('Upload Video').item.json.id }}",
+				"metadata": "{\"source\":\"n8n-review\",\"reviewed\":true}",
+				"options": {
+					"folder": "n8n-review"
+				}
+			},
+			"credentials": {
+				"pixelVaultApi": {
+					"id": "pixelvault-review",
+					"name": "PixelVault account"
+				}
+			}
+		},
+		{
+			"id": "3aa1c638-f9f0-0bbe-0020-61b25f6f2323",
+			"typeVersion": 1,
+			"name": "Sign Video URLs",
+			"type": "n8n-nodes-pixelvault.pixelVault",
+			"position": [
+				1800,
+				300
+			],
+			"parameters": {
+				"resource": "video",
+				"operation": "signVideo",
+				"videoId": "={{ $('Import Video From URL').item.json.id }}",
+				"options": {
+					"signExpiresIn": 600
+				}
+			},
+			"credentials": {
+				"pixelVaultApi": {
+					"id": "pixelvault-review",
+					"name": "PixelVault account"
+				}
+			}
+		},
+		{
+			"id": "3cd22e7d-e2a0-6fe7-9b3d-d15ad17ca3e4",
+			"typeVersion": 1,
+			"name": "Optimize Video",
+			"type": "n8n-nodes-pixelvault.pixelVault",
+			"position": [
+				2060,
+				300
+			],
+			"parameters": {
+				"resource": "video",
+				"operation": "optimizeVideo",
+				"videoId": "={{ $('Upload Video').item.json.id }}",
+				"options": {
+					"waitForCompletion": true,
+					"waitTimeoutSeconds": 300
+				}
+			},
+			"credentials": {
+				"pixelVaultApi": {
+					"id": "pixelvault-review",
+					"name": "PixelVault account"
+				}
+			}
+		},
+		{
+			"id": "c2b6b86d-a14a-7e84-3357-bbdad8fc4316",
+			"typeVersion": 1,
+			"name": "Enrich Video",
+			"type": "n8n-nodes-pixelvault.pixelVault",
+			"position": [
+				2320,
+				300
+			],
+			"parameters": {
+				"resource": "video",
+				"operation": "enrichVideo",
+				"videoId": "={{ $('Upload Video').item.json.id }}",
+				"options": {
+					"waitForCompletion": true,
+					"waitTimeoutSeconds": 300
+				}
+			},
+			"credentials": {
+				"pixelVaultApi": {
+					"id": "pixelvault-review",
+					"name": "PixelVault account"
+				}
+			}
+		},
+		{
+			"id": "05a79885-effe-6f14-b868-a3683f72a8ce",
+			"typeVersion": 1,
+			"name": "Delete Video",
+			"type": "n8n-nodes-pixelvault.pixelVault",
+			"position": [
+				2580,
+				300
+			],
+			"parameters": {
+				"resource": "video",
+				"operation": "deleteVideo",
+				"videoId": "={{ $('Upload Video').item.json.id }}"
+			},
+			"credentials": {
+				"pixelVaultApi": {
+					"id": "pixelvault-review",
+					"name": "PixelVault account"
+				}
+			}
+		},
+		{
+			"id": "9d272218-7136-b61b-0b13-582b700e412e",
+			"typeVersion": 4.2,
+			"name": "Download M4A sample",
+			"type": "n8n-nodes-base.httpRequest",
+			"position": [
+				240,
+				600
+			],
+			"parameters": {
+				"url": "https://raw.githubusercontent.com/pixelvault-dev/n8n-nodes-pixelvault/main/demo/assets/pixelvault-demo.m4a",
+				"options": {
+					"response": {
+						"response": {
+							"responseFormat": "file"
+						}
+					}
+				}
+			}
+		},
+		{
+			"id": "31997f80-69c4-86fb-2098-5989a4d0332d",
+			"typeVersion": 1,
+			"name": "Upload Audio",
+			"type": "n8n-nodes-pixelvault.pixelVault",
+			"position": [
+				500,
+				600
+			],
+			"parameters": {
+				"resource": "audio",
+				"operation": "uploadAudio",
+				"binaryPropertyName": "data",
+				"options": {
+					"folder": "n8n-review",
+					"metadata": "{\"source\":\"n8n-review\"}",
+					"idempotencyKey": "={{ $execution.id }}:audio"
+				}
+			},
+			"credentials": {
+				"pixelVaultApi": {
+					"id": "pixelvault-review",
+					"name": "PixelVault account"
+				}
+			}
+		},
+		{
+			"id": "d7503984-bdee-c60a-90d5-2a436c81b80f",
+			"typeVersion": 1,
+			"name": "Import Audio From URL",
+			"type": "n8n-nodes-pixelvault.pixelVault",
+			"position": [
+				760,
+				600
+			],
+			"parameters": {
+				"resource": "audio",
+				"operation": "importAudio",
+				"audioUrl": "https://raw.githubusercontent.com/pixelvault-dev/n8n-nodes-pixelvault/main/demo/assets/pixelvault-demo.m4a",
+				"options": {
+					"folder": "n8n-review",
+					"expiresIn": 3600,
+					"visibility": "private",
+					"signExpiresIn": 600
+				}
+			},
+			"credentials": {
+				"pixelVaultApi": {
+					"id": "pixelvault-review",
+					"name": "PixelVault account"
+				}
+			}
+		},
+		{
+			"id": "5a2dff9c-db9f-8efb-b49d-27e0ffc260a9",
+			"typeVersion": 1,
+			"name": "Get Audio",
+			"type": "n8n-nodes-pixelvault.pixelVault",
+			"position": [
+				1020,
+				600
+			],
+			"parameters": {
+				"resource": "audio",
+				"operation": "getAudio",
+				"audioId": "={{ $('Upload Audio').item.json.id }}"
+			},
+			"credentials": {
+				"pixelVaultApi": {
+					"id": "pixelvault-review",
+					"name": "PixelVault account"
+				}
+			}
+		},
+		{
+			"id": "39545767-a9ca-4417-c37b-34ab304ca185",
+			"typeVersion": 1,
+			"name": "List Audio",
+			"type": "n8n-nodes-pixelvault.pixelVault",
+			"position": [
+				1280,
+				600
+			],
+			"parameters": {
+				"resource": "audio",
+				"operation": "listAudio",
+				"options": {
+					"folder": "n8n-review",
+					"perPage": 5
+				}
+			},
+			"credentials": {
+				"pixelVaultApi": {
+					"id": "pixelvault-review",
+					"name": "PixelVault account"
+				}
+			}
+		},
+		{
+			"id": "c11789dc-e27d-ca03-3f80-c5483b199483",
+			"typeVersion": 1,
+			"name": "Update Audio",
+			"type": "n8n-nodes-pixelvault.pixelVault",
+			"position": [
+				1540,
+				600
+			],
+			"parameters": {
+				"resource": "audio",
+				"operation": "updateAudio",
+				"audioId": "={{ $('Upload Audio').item.json.id }}",
+				"metadata": "{\"source\":\"n8n-review\",\"reviewed\":true}",
+				"options": {
+					"folder": "n8n-review"
+				}
+			},
+			"credentials": {
+				"pixelVaultApi": {
+					"id": "pixelvault-review",
+					"name": "PixelVault account"
+				}
+			}
+		},
+		{
+			"id": "65970e9a-9b0a-9f31-c05c-a57157a36e0f",
+			"typeVersion": 1,
+			"name": "Sign Audio URLs",
+			"type": "n8n-nodes-pixelvault.pixelVault",
+			"position": [
+				1800,
+				600
+			],
+			"parameters": {
+				"resource": "audio",
+				"operation": "signAudio",
+				"audioId": "={{ $('Import Audio From URL').item.json.id }}",
+				"options": {
+					"signExpiresIn": 600
+				}
+			},
+			"credentials": {
+				"pixelVaultApi": {
+					"id": "pixelvault-review",
+					"name": "PixelVault account"
+				}
+			}
+		},
+		{
+			"id": "c7d04a56-9bcb-a4ef-dbc4-102ddac505c9",
+			"typeVersion": 1,
+			"name": "Enrich Audio",
+			"type": "n8n-nodes-pixelvault.pixelVault",
+			"position": [
+				2060,
+				600
+			],
+			"parameters": {
+				"resource": "audio",
+				"operation": "enrichAudio",
+				"audioId": "={{ $('Upload Audio').item.json.id }}",
+				"options": {
+					"waitForCompletion": true,
+					"waitTimeoutSeconds": 300
+				}
+			},
+			"credentials": {
+				"pixelVaultApi": {
+					"id": "pixelvault-review",
+					"name": "PixelVault account"
+				}
+			}
+		},
+		{
+			"id": "f8735140-2306-27df-2f98-e9d5fb3df15c",
+			"typeVersion": 1,
+			"name": "Delete Audio",
+			"type": "n8n-nodes-pixelvault.pixelVault",
+			"position": [
+				2320,
+				600
+			],
+			"parameters": {
+				"resource": "audio",
+				"operation": "deleteAudio",
+				"audioId": "={{ $('Upload Audio').item.json.id }}"
+			},
+			"credentials": {
+				"pixelVaultApi": {
+					"id": "pixelvault-review",
+					"name": "PixelVault account"
+				}
+			}
+		}
+	],
+	"connections": {
+		"When clicking ‘Execute workflow’": {
+			"main": [
+				[
+					{
+						"node": "Download PNG sample",
+						"type": "main",
+						"index": 0
+					},
+					{
+						"node": "Download MP4 sample",
+						"type": "main",
+						"index": 0
+					},
+					{
+						"node": "Download M4A sample",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Download PNG sample": {
+			"main": [
+				[
+					{
+						"node": "Upload Image",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Upload Image": {
+			"main": [
+				[
+					{
+						"node": "Import Image From URL",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Import Image From URL": {
+			"main": [
+				[
+					{
+						"node": "Update Image Metadata",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Download MP4 sample": {
+			"main": [
+				[
+					{
+						"node": "Upload Video",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Upload Video": {
+			"main": [
+				[
+					{
+						"node": "Import Video From URL",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Import Video From URL": {
+			"main": [
+				[
+					{
+						"node": "Get Video",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Get Video": {
+			"main": [
+				[
+					{
+						"node": "List Videos",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"List Videos": {
+			"main": [
+				[
+					{
+						"node": "Update Video",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Update Video": {
+			"main": [
+				[
+					{
+						"node": "Sign Video URLs",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Sign Video URLs": {
+			"main": [
+				[
+					{
+						"node": "Optimize Video",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Optimize Video": {
+			"main": [
+				[
+					{
+						"node": "Enrich Video",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Enrich Video": {
+			"main": [
+				[
+					{
+						"node": "Delete Video",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Download M4A sample": {
+			"main": [
+				[
+					{
+						"node": "Upload Audio",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Upload Audio": {
+			"main": [
+				[
+					{
+						"node": "Import Audio From URL",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Import Audio From URL": {
+			"main": [
+				[
+					{
+						"node": "Get Audio",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Get Audio": {
+			"main": [
+				[
+					{
+						"node": "List Audio",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"List Audio": {
+			"main": [
+				[
+					{
+						"node": "Update Audio",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Update Audio": {
+			"main": [
+				[
+					{
+						"node": "Sign Audio URLs",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Sign Audio URLs": {
+			"main": [
+				[
+					{
+						"node": "Enrich Audio",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Enrich Audio": {
+			"main": [
+				[
+					{
+						"node": "Delete Audio",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		}
+	},
+	"settings": {
+		"executionOrder": "v1"
+	},
+	"pinData": {}
+}
