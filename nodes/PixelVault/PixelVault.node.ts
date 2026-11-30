@@ -17,7 +17,10 @@ const IMAGES_URL = 'https://api.pixelvault.dev/v1/images';
 const VIDEOS_URL = 'https://api.pixelvault.dev/v1/videos';
 const AUDIO_URL = 'https://api.pixelvault.dev/v1/audio';
 const CUSTOM_DOMAINS_URL = 'https://api.pixelvault.dev/v1/custom-domains';
-const AUDIO_MAX_BYTES = 25_000_000;
+// Binary audio is sent as one direct request, which the API's Worker caps at
+// 100 MB. The plan's own limit (25 MB Free, 100 MB Starter, 250 MB Pro) is
+// enforced by the API; larger files go through Import Audio From URL.
+const AUDIO_DIRECT_MAX_BYTES = 100_000_000;
 const MIN_EXPIRES_IN = 60;
 const MAX_EXPIRES_IN = 2_592_000;
 
@@ -720,10 +723,10 @@ export class PixelVault implements INodeType {
 					const binaryPropertyName = this.getNodeParameter('binaryPropertyName', i) as string;
 					const binaryData = this.helpers.assertBinaryData(i, binaryPropertyName);
 					const buffer = await this.helpers.getBinaryDataBuffer(i, binaryPropertyName);
-					if (buffer.length > AUDIO_MAX_BYTES) {
+					if (buffer.length > AUDIO_DIRECT_MAX_BYTES) {
 						throw new NodeOperationError(
 							this.getNode(),
-							'Audio originals are limited to the approved global maximum of 25,000,000 bytes. This is not a plan allowance.',
+							'Binary audio uploads are limited to 100 MB. For a larger file (up to 250 MB on Pro), use Import Audio From URL.',
 							{ itemIndex: i },
 						);
 					}

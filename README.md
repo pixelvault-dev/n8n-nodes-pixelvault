@@ -74,7 +74,7 @@ The node can instead wait inside **Enrich Audio** with bounded backoff. A timeou
 
 - The binary field name defaults to `data`.
 - Video binary upload supports MP4 files up to 100 MB. This node intentionally does not implement multipart upload; use a public source URL with **Import Video From URL** or an official SDK for larger hosting uploads.
-- Audio originals and enrichment sources are limited to the approved global maximum of 25,000,000 bytes; enrichment additionally accepts up to 10 minutes. The file ceiling is not a plan allowance. PixelVault validates actual container/codec bytes and preserves the original without transcoding.
+- Audio originals are limited per plan: 25 MB on Free, 100 MB on Starter, 250 MB on Pro. Binary upload sends one request of up to 100 MB; use **Import Audio From URL** for larger files. Enrichment accepts audio sources up to 25,000,000 bytes and 10 minutes. PixelVault validates actual container/codec bytes and preserves the original without transcoding.
 - URL imports accept public HTTPS sources only. Download authenticated sources in n8n first.
 - Video optimization accepts sources up to 100 MB and 60 seconds; video enrichment accepts sources from 1 second through 10 minutes and up to 100 MB. Audio and video enrichment share the existing allowance. API quota and unsupported-source errors are returned without rewriting.
 - Public assets are stable CDN URLs. Private assets never fall back to public; refresh bearer URLs with **Sign Video URLs** or **Sign Audio URLs**.
