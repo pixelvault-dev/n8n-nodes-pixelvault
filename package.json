@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-pixelvault",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "description": "n8n node for PixelVault media hosting, custom domains, transcription, lifecycle, and asynchronous media jobs",
   "license": "MIT",
   "homepage": "https://pixelvault.dev/integrations/n8n/",

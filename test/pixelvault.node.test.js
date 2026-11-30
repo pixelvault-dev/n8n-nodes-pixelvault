@@ -593,16 +593,31 @@ test('audio upload sends canonical raw headers, lifecycle fields, and a replay c
 	assert.deepEqual(request.body, bytes);
 });
 
-test('audio upload rejects an original above the approved global ceiling before an API request', async () => {
+test('audio upload rejects binary over the 100 MB direct limit before an API request', async () => {
 	const ctx = makeContext({
 		params: { operation: 'uploadAudio', binaryPropertyName: 'data', options: {} },
 		binary: {
 			data: { fileName: 'oversized.mp3', mimeType: 'audio/mpeg' },
-			buffer: Buffer.alloc(25_000_001),
+			buffer: Buffer.alloc(100_000_001),
 		},
 	});
-	await assert.rejects(run(ctx), /25,000,000 bytes/);
+	await assert.rejects(run(ctx), /100 MB.*Import Audio From URL/);
 	assert.equal(ctx.calls.length, 0);
+});
+
+test('audio upload sends a 30 MB original and leaves the plan limit to the API', async () => {
+	// The old 25 MB pre-check refused this before Starter and Pro could store it.
+	const ctx = makeContext({
+		params: { operation: 'uploadAudio', binaryPropertyName: 'data', options: {} },
+		binary: {
+			data: { fileName: 'episode.mp3', mimeType: 'audio/mpeg' },
+			buffer: Buffer.alloc(30_000_000),
+		},
+		response: { data: { id: 'aud_2', kind: 'audio' } },
+	});
+	const [[item]] = await run(ctx);
+	assert.equal(item.json.id, 'aud_2');
+	assert.equal(ctx.calls[0].options.headers['Content-Length'], '30000000');
 });
 
 test('audio import passes URL and lifecycle fields as JSON', async () => {

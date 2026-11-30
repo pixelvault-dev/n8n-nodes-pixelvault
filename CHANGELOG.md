@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.2
+
+- Audio originals now follow the plan's limit (25 MB Free, 100 MB Starter, 250 MB Pro) instead of one global 25,000,000-byte ceiling. Binary upload accepts up to 100 MB (one direct request); larger files use **Import Audio From URL**. The API's plan-limit error is returned as is.
+
 ## 0.7.1
 
 - Fix every entry under **Options** being dropped before the request since 0.4.0 (folder, visibility, expiry, metadata, AI description, idempotency key, signed URL expiry, paging, waiting for completion). n8n resolves option visibility relative to the collection, so options now reference the operation as `/operation`.
