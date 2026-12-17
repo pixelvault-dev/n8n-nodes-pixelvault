@@ -87,6 +87,7 @@ Requires an n8n version with community node support. The node uses only n8n's bu
 ## Resources
 
 - [PixelVault](https://pixelvault.dev)
+- [Image hosting API overview](https://pixelvault.dev/image-hosting-api/)
 - [API documentation](https://pixelvault.dev/docs/)
 - [n8n community nodes documentation](https://docs.n8n.io/integrations/#community-nodes)
 
